@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Security research · Zachary Satterly</title>
+<meta name="description" content="Zachary Satterly’s OWASP contributions, public security advisories, open-source work and BSides Philly talk on CI/CD security.">
+<link rel="canonical" href="https://satterly.dev/security">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Zachary Satterly">
+<meta property="og:title" content="Security research · Zachary Satterly">
+<meta property="og:description" content="Zachary Satterly’s OWASP contributions, public security advisories, open-source work and BSides Philly talk on CI/CD security.">
+<meta property="og:url" content="https://satterly.dev/security">
+<meta property="og:image" content="https://satterly.dev/social.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Zachary Satterly, security engineer and builder, alongside a dog drawn in text and wearing pixel sunglasses.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/pages.css">
+</head>
+<body>
+<header>
+  <a href="/">← satterly.dev</a>
+  <nav aria-label="Main">
+    <a href="/security" aria-current="page">Research</a>
+    <a href="/projects">Projects</a>
+    <a href="/about">About</a>
+  </nav>
+</header>
+<main>
+  <h1>Security research</h1>
+  <p>I’m Zachary Satterly. I study how AI agents use tools and how software gets from a developer’s machine into production.</p>
+  <section>
+    <h2>OWASP contributions</h2>
+    <article>
+      <h3><a href="https://github.com/OWASP/AISVS/pull/1164">AI Security Verification Standard (AISVS)&nbsp;<span aria-hidden="true" class="arrow">↗</span></a></h3>
+      <p>I helped draft and review a requirement for services to keep an agent’s data separate across tasks and customers.</p>
+    </article>
+    <article>
+      <h3><a href="https://owaspai.org/contribute/">AI Exchange&nbsp;<span aria-hidden="true" class="arrow">↗</span></a></h3>
+      <p>I contributed guidance on isolating data in shared services. I used a real incident to show why putting the agent in a sandbox can leave a gap.</p>
+    </article>
+    <article>
+      <h3><a href="https://owasp.org/www-project-agentic-skills-top-10/assets/publications/ast10-top10-whitepaper-2.pdf#page=61">Agentic Skills Top 10 (PDF)&nbsp;<span aria-hidden="true" class="arrow">↗</span></a></h3>
+      <p>I’m one of the reviewers and contributors credited in this guide to the security risks of agent skills.</p>
+    </article>
+  </section>
+  <section>
+    <h2>Public advisories</h2>
+    <p class="note">Each project credits me as a reporter alongside other researchers.</p>
+    <ul class="credits">
+      <li><a href="https://github.com/sinatra/sinatra/security/advisories/GHSA-r29j-38x9-qr26">Sinatra&nbsp;<span aria-hidden="true" class="arrow">↗</span></a> <time datetime="2026-11-17">Nov 17, 2026</time></li>
+      <li><a href="https://github.com/honojs/hono/security/advisories/GHSA-4m76-xfj5-7975">Hono&nbsp;<span aria-hidden="true" class="arrow">↗</span></a> <time datetime="2026-11-01">Nov 1, 2026</time></li>
+      <li><a href="https://github.com/modelcontextprotocol/rust-sdk/security/advisories/GHSA-5p52-q7pq-9fq2">Model Context Protocol Rust SDK&nbsp;<span aria-hidden="true" class="arrow">↗</span></a> <time datetime="2026-10-22">Oct 22, 2026</time></li>
+    </ul>
+  </section>
+  <section>
+    <h2>Software supply chains</h2>
+    <article>
+      <h3><a href="https://github.com/goreleaser/goreleaser/pull/7189">GoReleaser&nbsp;<span aria-hidden="true" class="arrow">↗</span></a></h3>
+      <p>I fixed how GoReleaser chooses binaries for Docker images when the target platform leaves the CPU variant unspecified. I also added regression tests.</p>
+    </article>
+    <article>
+      <h3><a href="https://www.youtube.com/watch?v=Nla01URQdmQ">CI/CD security at BSides Philly&nbsp;<span aria-hidden="true" class="arrow">↗</span></a></h3>
+      <p>In 2023, Matt Bosack and I gave a talk on how attackers target build and deployment pipelines and what teams can do to protect them.</p>
+    </article>
+  </section>
+</main>
+<footer>
+  <span>Zachary Satterly</span>
+  <nav aria-label="Contact">
+    <a href="https://github.com/zachary-satterly" rel="me">GitHub</a>
+    <a href="https://www.linkedin.com/in/zacharysatterly/" rel="me">LinkedIn</a>
+    <a href="/about#contact">Contact</a>
+  </nav>
+</footer>
+</body>
+</html>

@@ -1,0 +1,80 @@
+:root {
+  color-scheme: dark;
+  --bg: #0c0e12;
+  --fg: #e8e6e1;
+  --dim: #8a8f98;
+  --faint: #3a3f47;
+  --accent-sec: #7ee2a8;
+  --mono: ui-monospace, "SF Mono", "JetBrains Mono", "Cascadia Code", Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--mono);
+  -webkit-font-smoothing: antialiased; overflow: hidden;
+}
+#stage { position: fixed; inset: 0; overflow: hidden; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+#stage.held { cursor: grabbing; }
+.ch { position: absolute; left: 0; top: 0; white-space: pre; color: var(--fg); font-weight: 600; will-change: transform; line-height: 1; pointer-events: none; text-shadow: 0 0 .22em var(--bg), 0 0 .22em var(--bg), 0 0 .4em var(--bg), 0 0 .4em var(--bg), 0 0 .7em var(--bg), 0 0 .7em var(--bg); }
+.dog { position: absolute; margin: 0; font-family: var(--mono); line-height: 1; white-space: pre; color: var(--dim); pointer-events: none; }
+.dog.light { display: none; }
+.prop { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; will-change: transform; }
+.prop rect { fill: #000; shape-rendering: crispEdges; }
+.prop.gold { fill: #d9a520; }
+.spark { position: absolute; left: 0; top: 0; fill: #ffd66a; pointer-events: none; }
+.mint { color: var(--accent-sec); }
+.crit { position: absolute; left: 0; top: 0; line-height: 1; font-weight: 700; color: var(--accent-sec); pointer-events: none; will-change: transform; text-shadow: 0 0 .3em var(--bg), 0 0 .3em var(--bg); }
+.crit.got { color: var(--fg); }
+.tally { position: absolute; left: 50%; bottom: clamp(20px, 4vh, 40px); transform: translateX(-50%); white-space: nowrap; text-shadow: 0 0 .5em var(--bg), 0 0 .5em var(--bg), 0 0 1em var(--bg); }
+.heart { position: absolute; left: 0; top: 0; pointer-events: none; }
+.heart rect { fill: #e5484d; shape-rendering: crispEdges; }
+.line { position: absolute; margin: 0; transform: translateX(-50%); white-space: nowrap; font-weight: 600; color: var(--faint); pointer-events: none; text-shadow: 0 0 .3em var(--bg), 0 0 .3em var(--bg), 0 0 .6em var(--bg), 0 0 .6em var(--bg); }
+.line b { color: var(--fg); font-weight: inherit; }
+.hello { color: var(--dim); pointer-events: auto; text-decoration: none; }
+.hello:hover, .hello:focus-visible { color: var(--fg); text-decoration: underline; text-decoration-color: var(--accent-sec); text-underline-offset: .3em; }
+#pager { right: clamp(20px, 4vw, 48px); top: clamp(20px, 4vh, 40px); display: flex; gap: .9em; align-items: center; }
+#pager button { font: inherit; color: var(--dim); background: none; border: 0; padding: 0 .3em; cursor: pointer; font-size: 1.2rem; line-height: 1; letter-spacing: 0; }
+#pager button:hover { color: var(--fg); }
+button:focus-visible { outline: 1px solid var(--fg); outline-offset: 4px; }
+.label { position: fixed; font-size: 0.8rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--dim); margin: 0; }
+nav {
+  position: fixed;
+  bottom: clamp(20px, 4vh, 40px);
+  left: clamp(20px, 4vw, 48px);
+  right: clamp(20px, 4vw, 48px);
+  display: flex;
+  align-items: center;
+  gap: clamp(1rem, 2.6vw, 2.25rem);
+  font-size: .9rem;
+  pointer-events: none;
+}
+nav a {
+  color: var(--fg);
+  text-decoration: underline;
+  text-decoration-color: #565e68;
+  text-underline-offset: .36em;
+  text-shadow: 0 0 4px var(--bg), 0 0 8px var(--bg);
+  line-height: 1.5;
+  padding: .6rem 0;
+  pointer-events: auto;
+}
+nav a:first-child { margin-right: auto; }
+nav a:hover, nav a:focus-visible { color: var(--accent-sec); text-decoration-color: currentColor; }
+a:focus-visible { outline: 1px solid var(--fg); outline-offset: 4px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (max-width: 1040px) {
+  nav { bottom: auto; top: clamp(8px, 2vh, 24px); }
+  #pager { top: auto; bottom: clamp(20px, 4vh, 40px); }
+}
+@media (max-width: 640px) {
+  nav { gap: 0; justify-content: space-between; font-size: clamp(.75rem, 3.55vw, .9rem); }
+  nav a { padding-block: .8rem; }
+  nav a:first-child { margin: 0; }
+  nav a span { display: none; }
+  #pager { right: 12px; bottom: 8px; gap: .4em; }
+  #pager button { width: 44px; height: 44px; }
+  #pager, #pager button, .tally { color: var(--fg); text-shadow: 0 0 4px var(--bg), 0 0 8px var(--bg); }
+  .tally { left: 20px; transform: none; bottom: 24px; }
+  .label { font-size: 0.72rem; letter-spacing: 0.14em; }
+}
+@media (min-width: 641px) { #github { text-transform: lowercase; } }

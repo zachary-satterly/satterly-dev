@@ -8,13 +8,18 @@
 
   // One scene per dog. f = height share of the viewport, m = gap under the art. Points are fractions of the art box.
   const SCENES = [
-    { art: "w", f: 0.76, m: 0, text: "Zachary Satterly builds and secures software." },
+    { art: "w", f: 0.76, m: 0, text: "Zachary Satterly secures the software supply chain." },
     { art: "d", f: 0.7, m: 0, text: "" },
     { art: "r", f: 1, m: 0, bleed: true, text: "He hunts bugs. I hunt squirrels." },
     { art: "h", f: 0.8, m: 0, focus: 0.3, text: "Say hello on GitHub." },
   ];
   const SHADES = px(36, [[[0, 36]], [[2, 14], [20, 14]], [[2, 14], [20, 14]], [[3, 12], [21, 12]], [[3, 12], [21, 12]], [[4, 10], [22, 10]], [[5, 8], [23, 8]]]);
-  const CROWN = `<svg viewBox="0 0 100 62"><path d="M0 62 L0 14 L24 38 L50 0 L76 38 L100 14 L100 62 Z"/></svg>`;
+  const STAR = px(7, [[[3,1]], [[3,1]], [[2,3]], [[0,7]], [[2,3]], [[3,1]], [[3,1]]]);
+  const CROWN = `<svg viewBox="0 0 100 62"><path d="M0 62 L0 14 L24 38 L50 0 L76 38 L100 14 L100 62 Z"/>
+    <path fill="#ffd66a" d="M0 14L24 38L50 0L76 38L100 14L88 47H12Z"/>
+    <path fill="#ffe8a1" d="M0 50H100V54H0Z"/>
+    <path fill="#92541b" d="M43 34L50 24L57 34L50 44Z"/>
+    <path fill="#fff2ba" d="M43 34L50 24V34Z"/></svg>`;
   const DOG_MAP = "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001111000000000000000000000000000000000000000011110000000000000000000000000000000000000001111100000000000000000000000000000000000000111111000000110000000000000000000000000000011111110000011111000111100000000000000000000111111100000111110011111000000000000000000011111111000001111111111110000000000000000000111111100000011111111111100000000000000000001111110000000111111111111000000000000000000011111100000001111111111110000000000000000000111111100000111111111111100000000000000000001111111111101111111111110000000000000000000011111111111111111111111100000000000000000001111111111111111111111110000000000000000000011111111111111111111111100000000000000000000111111111111111111111111000000000000000000001111111111111111111111110000000000000000000111111111111111111111111000000000000000000001111111111111111111111110000000000000000000011111111111111111111111100000000000000000000111111111111111111111111000000000000000000001111111111111111111111110000000000000000000011111111111111111111111100000000000000000001111111111111111111111111000000000000000000111111111111111111111111100000000000000000011111111111111111111111111000000000000000000111111101111111111111111110000000000000000001111110011111111111011111100000000000000000001111100111111111110111111000000000000000000011111001111111111001111100000000000000000000111110001111111110011111000000000000000000001111100011111111100111110000000000000000000011111000000111110001111100000000000000000000000000000001111100011111000000000000000000000000000000011111000111111000000000000000000000000000000111110000111111000000000000000000000000000001111110001111110000000000000000000000000000011111100011111100000000000000000000000000000111111000000110000000000000000000000000000001111110000000000000000000000";
   const HEART = px(7, [[[1, 2], [4, 2]], [[0, 7]], [[0, 7]], [[1, 5]], [[2, 3]], [[3, 1]]]);
 
@@ -62,7 +67,12 @@
       const t = i / N, x = B ? A.x + span * t : A.x + seg * i, y = A.y + sag * 4 * t * (1 - t) * 0.6;
       P.push({ x, y, px: x - (reduced || !B ? 0 : 3 * Math.sin(t * Math.PI)), py: y });
     }
-    const els = chars.map(c => { const s = el("span", "ch", c); s.style.fontSize = fs + "px"; return s; });
+    const accent = text.indexOf("supply chain");
+    const els = chars.map((c, i) => {
+      const letter = el("span", accent >= 0 && i >= accent ? "ch mint" : "ch", c);
+      letter.style.fontSize = fs + "px";
+      return letter;
+    });
     const r = { P, N, i: -1 };
     const clamp = (c, rad, t) => { const dx = t.x - c.x, dy = t.y - c.y, d = Math.hypot(dx, dy) || 1e-6; return d > rad ? { x: c.x + dx / d * rad, y: c.y + dy / d * rad } : { x: t.x, y: t.y }; };
     const inside = (p, c, rad) => Math.hypot(p.x - c.x, p.y - c.y) <= rad + 0.01;
@@ -125,7 +135,7 @@
 
   // ---- A line of text above the art. The bright part is in <b>. ----------
   function line(text, fs, top, x = innerWidth / 2) {
-    const p = el("p", "line"); p.style.fontSize = fs + "px"; p.style.top = top + "px";
+    const p = el(scene.art === "h" ? "a" : "p", "line"); p.style.fontSize = fs + "px"; p.style.top = top + "px";
     p.textContent = text; const half = p.getBoundingClientRect().width / 2; p.textContent = "";
     p.style.left = Math.max(half + 16, Math.min(innerWidth - half - 16, x)) + "px";
     const done = document.createElement("b"), rest = document.createElement("span");
@@ -135,32 +145,34 @@
   // ---- Scenes ---------------------------------------------------------------
   const BUILD = {
     w(s, fs) {
-      const A = at(0.172, 0.561), B = at(0.849, 0.561), room = box.h * 0.439 * 0.72, span = B.x - A.x;
-      let f = 24; const depth = L => L > span ? Math.sqrt(L * L - span * span) / 2 : 0;
-      while (f > 13 && depth(advance(f) * s.text.length) > room) f -= 0.5;
+      const A = at(0.172, 0.561), B = at(0.849, 0.561), room = box.h * 0.439 * 0.8, span = B.x - A.x;
+      let f = Math.max(24, Math.ceil(span * 1.18 / (advance(20) / 20 * s.text.length))); const depth = L => L > span ? Math.sqrt(L * L - span * span) / 2 : 0;
+      while (f > 10 && depth(advance(f) * s.text.length) > room) f -= 0.5;
       rope = makeRope(s.text, A, B, f);
       const w = box.w * 0.797, p = at(0.517, 0.146);
-      const shades = makeProp(SHADES, { x: p.x - w / 2, y: p.y, w, h: w * 7 / 36 }); props.push(shades);
-      // Each time the sunglasses are moved and snap back, a line pops up in the next of five places.
-      const SPOTS = [[0.22, 0.3], [0.8, 0.26], [0.2, 0.62], [0.82, 0.6], [0.5, 0.13]];
-      let moved = false, n = 0;
-      tick = () => {
-        if (held === shades) { moved = true; return; }
-        if (!moved || Math.hypot(shades.px - shades.x, shades.py - shades.y) > 3) return;
-        moved = false;
-        const [fx, fy] = SPOTS[n++ % SPOTS.length], big = fs * 1.5;
-        const pop = line("Deal with it...", big, innerHeight * fy, innerWidth * fx)[0].parentNode;
-        if (reduced) return setTimeout(() => pop.remove(), 1400);
-        pop.animate([{ opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, offset: 0.12 }, { opacity: 1, scale: 1, offset: 0.75 }, { opacity: 0, scale: 1 }], { duration: 1500, easing: "ease-out" }).onfinish = () => pop.remove();
-      };
+      props.push(makeProp(SHADES, { x: p.x - w / 2, y: p.y, w, h: w * 7 / 36 }));
     },
     d(s, fs) {
       const w = box.w * 0.5, h = w * 0.62, p = at(0.458, 0.1);
       const crown = makeProp(CROWN, { x: p.x - w / 2, y: p.y - h, w, h, rot: 3 });
       crown.node.classList.add("gold"); props.push(crown);
+      let lifted = false;
+      tick = () => {
+        if (held === crown) lifted = true;
+        if (lifted && !held && Math.hypot(crown.px - crown.x, crown.py - crown.y) < 6) {
+          lifted = false;
+          if (!reduced) {
+            for (let i = -2; i <= 2; i++) {
+              spawn(STAR, "spark", fs * (i % 2 ? 0.7 : 1), p.x + i * w * 0.22,
+                p.y - h * (i ? 0.64 : 1), i * 0.45, -1.1 + Math.abs(i) * 0.32, 58);
+            }
+          }
+        }
+        simParts();
+      };
     },
     r(s, fs) {
-      line(s.text, fs, innerHeight * 0.15);
+      const [caption] = line(s.text, Math.min(fs, (innerWidth - 24) / (s.text.length * 0.61)), Math.max(66, innerHeight * 0.15));
       // Drag to move the yard. Bugs live in it: they run from the pointer, and a press catches one.
       const dogs = [...stage.querySelectorAll(".dog")], room = Math.max(0, (box.w - innerWidth) / 2), N = 7;
       const tally = el("p", "label tally");
@@ -169,6 +181,7 @@
       let pan = 0, vel = 0, caught = 0, bugs = [];
       const release = () => {
         for (const b of bugs) b.s.remove();
+        caption.textContent = s.text;
         caught = 0; tally.textContent = `bugs caught 0 / ${N}`;
         bugs = Array.from({ length: N }, (_, i) => {
           const s = el("span", "crit", "\u0436"); s.style.fontSize = fs * 1.15 + "px";
@@ -184,15 +197,18 @@
         if (!b) return;
         b.out = 1; b.s.textContent = "*"; b.s.classList.add("got");
         tally.textContent = `bugs caught ${++caught} / ${N}`;
-        if (caught === N) setTimeout(() => { if (scene.art === "r" && tally.isConnected) release(); }, 2600);
+        if (caught === N) {
+          caption.textContent = "No bugs. Still no squirrels.";
+          setTimeout(() => { if (tally.isConnected) { release(); if (reduced) tick(); } }, 3200);
+        }
       };
       tick = () => {
         if (ptr && ptr.down) { if (ptr.moved) { vel = ptr.dx; pan += vel; } else vel = 0; }
-        else { pan += vel; vel *= 0.93; }
+        else if (!reduced) { pan += vel; vel *= 0.93; }
         pan = Math.max(-room, Math.min(room, pan));
         for (const d of dogs) d.style.transform = `translateX(${pan.toFixed(1)}px)`;
         for (const b of bugs) {
-          if (!b.out) {
+          if (!b.out && !reduced) {
             const dx = sx(b) - (ptr ? ptr.x : -9999), dy = sy(b) - (ptr ? ptr.y : -9999), d = Math.hypot(dx, dy);
             if (d < 110 && !(ptr && ptr.down)) { b.a = Math.atan2(dy, dx) + (Math.random() - 0.5) * 0.6; b.v = 2.6; }
             else { b.a += (Math.random() - 0.5) * 0.35; b.v += (0.4 - b.v) * 0.05; }
@@ -200,15 +216,19 @@
             if (onDog(nx, ny)) b.a += Math.PI * (0.6 + Math.random() * 0.8); else { b.x = nx; b.y = ny; }
             if (b.x < 20 || b.x > box.w - 20) { b.a = Math.PI - b.a; b.x = Math.max(20, Math.min(box.w - 20, b.x)); }
             if (b.y < box.h * 0.3 || b.y > box.h * 0.88) { b.a = -b.a; b.y = Math.max(box.h * 0.3, Math.min(box.h * 0.88, b.y)); }
-          } else if (b.out < 40) b.s.style.opacity = (1 - ++b.out / 40).toFixed(2);
+          } else if (b.out && !reduced && b.out < 40) b.s.style.opacity = (1 - ++b.out / 40).toFixed(2);
           b.s.style.transform = `translate(${sx(b).toFixed(1)}px, ${sy(b).toFixed(1)}px) translate(-50%, -50%) rotate(${(b.out ? 0 : b.a + Math.PI / 2).toFixed(2)}rad)`;
         }
       };
     },
     h(s, fs) {
       // The line sits to the right of the dog, at head height. On a phone it sits above him.
-      const spot = at(0.79, 0.62), wide = innerWidth >= 640;
+      const spot = at(0.79, 0.62), wide = innerWidth > 640;
       const [done, rest] = line(s.text, fs, wide ? spot.y : box.top - fs * 2.4, wide ? spot.x : undefined);
+      const link = done.parentElement;
+      link.setAttribute("href", $("github").href);
+      link.classList.add("hello");
+      document.body.append(link);
       let typed = reduced ? s.text.length : 0, dist = 0, idle = 0, n = 0;
       const show = () => { done.textContent = s.text.slice(0, typed); rest.textContent = s.text.slice(typed); };
       show();
@@ -221,11 +241,12 @@
         big.animate([{ transform: "scale(0.3)", opacity: 1 }, { transform: "scale(5.4)", opacity: 1, offset: 0.75 }, { transform: "scale(6)", opacity: 0 }], { duration: 1100, easing: "ease-out" }).onfinish = () => big.remove();
       };
       tick = () => {
+        if (reduced) return;
         const over = ptr && ptr.x > box.left && ptr.x < box.left + box.w && ptr.y > box.top && ptr.y < box.top + box.h;
         if (over && ptr.moved) {
           dist += Math.hypot(ptr.dx, ptr.dy); idle = 0;
           if (dist > 26) { dist = 0; if (typed < s.text.length) { typed++; show(); } if (++n % 3 === 0) spawn(HEART, "heart", fs * 1.5 + Math.random() * 8, ptr.x, ptr.y - 14, (Math.random() - 0.5) * 0.7, -1.1, 95); }
-        } else if (++idle > 110 && typed > 0 && idle % 6 === 0) { typed--; show(); }
+        } else if (++idle > 110 && typed < s.text.length && typed > 0 && idle % 6 === 0) { typed--; show(); }
         simParts();
       };
     },
@@ -233,21 +254,29 @@
 
   function mount() {
     cancelAnimationFrame(raf);
+    document.querySelector(".hello")?.remove();
+    ptr = swipe = null;
+    stage.classList.remove("held");
     stage.replaceChildren(); props = []; rope = null; parts = []; tick = null; tap = null; held = null;
     scene = SCENES[idx]; count.textContent = `${idx + 1} / ${SCENES.length}`;
     const art = ART[scene.art], W = innerWidth, H = innerHeight;
     const probe = el("pre", "dog", "0000000000"); probe.style.cssText = "visibility:hidden;font-size:100px";
     const ratio = probe.getBoundingClientRect().width / 1000; probe.remove();
-    const byH = H * (W < 640 && scene.f < 1 ? scene.f * 0.8 : scene.f) / art.rows;
+    // Keep the fourth dog's link between the mobile navigation and the art.
+    const compact = W <= 640 && !scene.bleed;
+    const bottom = compact ? 60 : 0;
+    const height = H * scene.f * (compact ? 0.8 : 1);
+    const limit = compact && scene.art === "h" ? Math.max(1, H - bottom - 108) : H;
+    const byH = Math.min(height, limit) / art.rows;
     const dfs = scene.bleed || scene.focus ? byH : Math.min(byH, (W - 16) / (art.cols * ratio));
     box = { w: art.cols * ratio * dfs, h: art.rows * dfs };
     box.left = box.w > W && scene.focus ? Math.min(0, Math.max(W - box.w, W / 2 - scene.focus * box.w)) : W / 2 - box.w / 2;
-    box.top = H * (1 - scene.m) - box.h;
+    box.top = H * (1 - scene.m) - box.h - bottom;
     for (const [cls, text] of [["dog dark", art.dark], ["dog light", art.light]]) {
       const pre = el("pre", cls, text);
       pre.style.cssText = `left:${box.left}px;top:${box.top}px;font-size:${dfs}px`;
     }
-    BUILD[scene.art](scene, W < 640 ? 15 : 19);
+    BUILD[scene.art](scene, W <= 640 ? 15 : 19);
     if (!reduced) stage.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220 });
     if (reduced) { for (let i = 0; i < 600; i++) rope && rope.sim(); frame(true); }
     else raf = requestAnimationFrame(() => frame());
@@ -272,14 +301,24 @@
       swipe = { x: e.clientX, pet: scene.art === "r" || scene.art === "h" && e.clientX > box.left && e.clientX < box.left + box.w && e.clientY > box.top };
       if (swipe.pet && tap) tap(ptr);
     }
+    if (reduced) frame(true);
     stage.setPointerCapture(e.pointerId); if (held) stage.classList.add("held");
   });
   stage.addEventListener("pointermove", e => {
     if (!ptr) ptr = { x: e.clientX, y: e.clientY, dx: 0, dy: 0 };
     ptr.dx = e.clientX - ptr.x; ptr.dy = e.clientY - ptr.y; ptr.x = e.clientX; ptr.y = e.clientY; ptr.moved = true;
+    if (reduced && ptr.down) frame(true);
   });
   const drop = e => {
     if (swipe && !swipe.pet && e.type === "pointerup" && Math.abs(e.clientX - swipe.x) > 50) go(e.clientX < swipe.x ? 1 : -1);
+    if (reduced && held) {
+      for (const g of props) {
+        g.px = g.x; g.py = g.y; g.vx = g.vy = g.vr = 0; g.r = g.rot || 0;
+      }
+      held = null;
+      if (rope) for (let i = 0; i < 600; i++) rope.sim();
+      frame(true);
+    }
     held = null; swipe = null; stage.classList.remove("held");
     if (e.pointerType !== "mouse") ptr = null; else if (ptr) ptr.down = false;
   };
